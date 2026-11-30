@@ -115,9 +115,34 @@ h2 { font-size: clamp(28px, 3.4vw, 42px); font-weight: 800; line-height: 1.25; l
 .tabs button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
 .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 24px; }
 .menu-grid .photo { aspect-ratio: 4 / 5; border-radius: 6px; margin-bottom: 16px; }
+.menu-grid li { position: relative; min-width: 0; }
 .menu-grid h3 { font-size: 19px; font-weight: 700; }
-.menu-grid p { color: var(--sub); font-size: 15px; }
-.menu-grid .price { margin-top: 6px; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.menu-grid h3 button { text-align: left; }
+.menu-grid h3 button::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
+.menu-grid h3 button:focus-visible { outline: none; }
+.menu-grid h3 button:focus-visible::after { outline: 3px solid var(--yellow); outline-offset: 4px; }
+.menu-grid li:hover h3 { color: var(--blue); }
+.menu-grid .price { margin-top: 6px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.menu-status { padding: 48px 0; text-align: center; color: var(--sub); }
+.menu-status button { margin-left: 12px; font-weight: 700; color: var(--blue); text-decoration: underline; }
+.pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 56px; }
+.pages button { min-width: 44px; height: 44px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pages button:hover:not(:disabled) { border-color: var(--blue); }
+.pages button:disabled { opacity: .4; cursor: default; }
+.pages button[aria-current="page"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+/* 메뉴 설명 팝업 */
+html:has(dialog[open]) { overflow: hidden; }
+.popup { margin: auto; width: min(820px, calc(100% - 32px)); max-height: calc(100% - 32px); border: 0; border-radius: 8px; overflow: auto; background: var(--bg); color: var(--ink); }
+.popup::backdrop { background: rgba(22, 33, 43, .65); }
+.popup-in { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
+.popup .photo { min-height: 440px; }
+.popup-text { padding: 64px 36px 36px; min-width: 0; }
+.popup-text h2 { font-size: 30px; }
+.popup-text .price { margin-top: 8px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.popup-text .desc { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--sub); white-space: pre-line; }
+.popup-close { position: absolute; z-index: 1; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; background: var(--mist); font-size: 24px; line-height: 1; }
+.popup-close:hover { background: var(--line); }
 
 /* 시즌 */
 .season { background: var(--yellow); }
@@ -211,6 +236,9 @@ h2 { font-size: clamp(28px, 3.4vw, 42px); font-weight: 800; line-height: 1.25; l
   .section-head { margin-bottom: 28px; }
   .notice .wrap { gap: 12px; }
   .event-grid { grid-template-columns: 1fr; }
+  .popup-in { grid-template-columns: 1fr; }
+  .popup .photo { min-height: 0; height: 300px; }
+  .popup-text { padding: 28px 24px 32px; }
   .event .photo { height: 200px; }
   .store-info { padding: 28px 24px; }
   .footer-top { grid-template-columns: 1fr 1fr; }
@@ -303,12 +331,10 @@ h2 { font-size: clamp(28px, 3.4vw, 42px); font-weight: 800; line-height: 1.25; l
         <button type="button" data-filter="drink" aria-pressed="false">음료</button>
         <button type="button" data-filter="dessert" aria-pressed="false">디저트</button>
       </div>
-      <ul class="menu-grid">
-        <li data-cat="coffee"><div class="photo"><img src="cafeimages/latte-glass.jpg" alt="유리잔에 담긴 카페 라떼"></div><h3>카페 라떼</h3><p class="price">6,000원</p></li>
-        <li data-cat="drink"><div class="photo"><img src="cafeimages/strawberry-shake.jpg" alt="딸기를 올린 딸기쉐이크" style="object-position: top"></div><h3>딸기쉐이크</h3><p class="price">5,000원</p></li>
-        <li data-cat="drink"><div class="photo"><img src="cafeimages/yellow-ade.jpg" alt="빨대를 꽂은 노란색 에이드"></div><h3>에이드</h3><p class="price">5,000원</p></li>
-        <li data-cat="dessert"><div class="photo"><img src="cafeimages/tiramisu.jpg" alt="초콜릿을 올린 티라미수"></div><h3>티라미수</h3><p class="price">6,000원</p></li>
-      </ul>
+      <!-- 메뉴는 아래 script가 수파베이스 menus 표에서 불러와 채웁니다 -->
+      <p class="menu-status" role="status">메뉴를 불러오는 중입니다.</p>
+      <ul class="menu-grid"></ul>
+      <nav class="pages" aria-label="메뉴 페이지" hidden></nav>
     </div>
   </section>
 
@@ -398,7 +424,36 @@ h2 { font-size: clamp(28px, 3.4vw, 42px); font-weight: 800; line-height: 1.25; l
   </div>
 </footer>
 
+<!-- 메뉴 설명 팝업 -->
+<dialog class="popup" aria-labelledby="popup-name">
+  <div class="popup-in">
+    <button class="popup-close" type="button" aria-label="닫기">×</button>
+    <div class="photo"></div>
+    <div class="popup-text">
+      <h2 id="popup-name"></h2>
+      <p class="price"></p>
+      <p class="desc"></p>
+    </div>
+  </div>
+</dialog>
+
 <script>
+// 수파베이스 연결
+// 공개 키(sb_publishable_ 로 시작)만 넣으세요. secret, service_role 키는 절대 넣으면 안 됩니다.
+const SUPABASE_URL = 'https://uccsckadvdbvorijjnlf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_L00I-ibfQY2xKJPMtwhwbA_CA6QksWy';
+
+// 한 페이지에 보여줄 메뉴 수
+const PAGE_SIZE = 12;
+
+// 공개 키를 넣기 전에만 보이는 기본 메뉴
+const DEFAULT_MENUS = [
+  { name: '카페 라떼', price: 6000, category: 'coffee', image: 'cafeimages/latte-glass.jpg', image_position: 'center', description: '진한 에스프레소에 부드러운 우유를 더한 라떼입니다.' },
+  { name: '딸기쉐이크', price: 5000, category: 'drink', image: 'cafeimages/strawberry-shake.jpg', image_position: 'top', description: '딸기를 올린 달콤하고 진한 쉐이크입니다.' },
+  { name: '에이드', price: 5000, category: 'drink', image: 'cafeimages/yellow-ade.jpg', image_position: 'center', description: '얼음을 넣어 시원하게 즐기는 상큼한 에이드입니다.' },
+  { name: '티라미수', price: 6000, category: 'dessert', image: 'cafeimages/tiramisu.jpg', image_position: 'center', description: '부드러운 크림에 초콜릿을 올린 티라미수입니다.' },
+];
+
 // 모바일 메뉴
 const burger = document.querySelector('.burger');
 const gnb = document.querySelector('#gnb');
@@ -424,16 +479,140 @@ document.querySelectorAll('[data-step]').forEach(btn => {
 });
 slides.addEventListener('scroll', () => { output.textContent = `${current() + 1} / ${count}`; });
 
-// 메뉴 분류
+// 메뉴 목록
 const tabs = document.querySelectorAll('[data-filter]');
-function filterMenu(cat) {
-  tabs.forEach(t => t.setAttribute('aria-pressed', t.dataset.filter === cat));
-  document.querySelectorAll('[data-cat]').forEach(item => {
-    item.hidden = cat !== 'all' && item.dataset.cat !== cat;
+const grid = document.querySelector('.menu-grid');
+const pages = document.querySelector('.pages');
+const menuStatus = document.querySelector('.menu-status');
+let menus = null;
+let category = 'all';
+let page = 1;
+
+const won = price => `${Number(price).toLocaleString('ko-KR')}원`;
+
+// 태그를 만들고 글자를 넣는 함수 (글자는 HTML로 해석되지 않습니다)
+function make(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function fillPhoto(box, menu) {
+  const empty = () => box.replaceChildren(make('span', '', '사진 준비 중'));
+  if (!menu.image) return empty();
+  const img = make('img');
+  img.alt = menu.name;
+  img.style.objectPosition = menu.image_position || 'center';
+  img.addEventListener('error', empty);
+  img.src = menu.image;
+  box.replaceChildren(img);
+}
+
+function showStatus(text) {
+  menuStatus.textContent = text;
+  menuStatus.hidden = !text;
+}
+
+function menuCard(menu) {
+  const li = make('li');
+  const photo = make('div', 'photo');
+  fillPhoto(photo, menu);
+  const title = make('h3');
+  const open = make('button', '', menu.name);
+  open.type = 'button';
+  open.setAttribute('aria-haspopup', 'dialog');
+  open.addEventListener('click', () => openPopup(menu));
+  title.append(open);
+  li.append(photo, title, make('p', 'price', won(menu.price)));
+  return li;
+}
+
+function pageButton(label, target, ariaLabel) {
+  const btn = make('button', '', label);
+  btn.type = 'button';
+  btn.setAttribute('aria-label', ariaLabel);
+  btn.addEventListener('click', () => {
+    page = target;
+    renderMenus();
+    document.querySelector('#menu').scrollIntoView();
+    pages.querySelector('[aria-current]')?.focus({ preventScroll: true });
   });
+  return btn;
+}
+
+function renderMenus() {
+  if (!menus) return;
+  const list = menus.filter(m => category === 'all' || m.category === category);
+  const total = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  page = Math.min(page, total);
+  const start = (page - 1) * PAGE_SIZE;
+  grid.replaceChildren(...list.slice(start, start + PAGE_SIZE).map(menuCard));
+  showStatus(list.length ? '' : '등록된 메뉴가 없습니다.');
+
+  pages.hidden = total === 1;
+  pages.replaceChildren();
+  if (total === 1) return;
+  const prev = pageButton('‹', page - 1, '이전 페이지');
+  prev.disabled = page === 1;
+  const next = pageButton('›', page + 1, '다음 페이지');
+  next.disabled = page === total;
+  const numbers = Array.from({ length: total }, (_, i) => {
+    const btn = pageButton(i + 1, i + 1, `${i + 1}페이지`);
+    if (i + 1 === page) btn.setAttribute('aria-current', 'page');
+    return btn;
+  });
+  pages.append(prev, ...numbers, next);
+}
+
+async function loadMenus() {
+  if (!SUPABASE_KEY) {
+    console.warn('SUPABASE_KEY가 비어 있어 기본 메뉴를 보여줍니다.');
+    menus = DEFAULT_MENUS;
+    return renderMenus();
+  }
+  showStatus('메뉴를 불러오는 중입니다.');
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/menus?select=*&is_visible=eq.true&order=sort_order.asc,id.asc`, {
+      headers: { apikey: SUPABASE_KEY },
+    });
+    if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+    menus = await res.json();
+    renderMenus();
+  } catch (err) {
+    console.error('메뉴 불러오기 실패:', err);
+    showStatus('메뉴를 불러오지 못했습니다.');
+    const retry = make('button', '', '다시 시도');
+    retry.type = 'button';
+    retry.addEventListener('click', loadMenus);
+    menuStatus.append(retry);
+  }
+}
+
+// 메뉴 설명 팝업
+const popup = document.querySelector('.popup');
+function openPopup(menu) {
+  fillPhoto(popup.querySelector('.photo'), menu);
+  popup.querySelector('h2').textContent = menu.name;
+  popup.querySelector('.price').textContent = won(menu.price);
+  popup.querySelector('.desc').textContent = menu.description || '메뉴 설명을 준비하고 있습니다.';
+  popup.showModal();
+  popup.scrollTop = 0;
+}
+popup.querySelector('.popup-close').addEventListener('click', () => popup.close());
+popup.addEventListener('click', e => { if (e.target === popup) popup.close(); });
+
+// 메뉴 분류
+function filterMenu(cat) {
+  category = cat;
+  page = 1;
+  tabs.forEach(t => t.setAttribute('aria-pressed', t.dataset.filter === cat));
+  renderMenus();
 }
 tabs.forEach(t => t.addEventListener('click', () => filterMenu(t.dataset.filter)));
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => filterMenu(a.dataset.go)));
+
+loadMenus();
 </script>
 </body>
 </html>
