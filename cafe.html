@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1130 CAFE</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<!--
+  [사진 넣는 방법]
+  사진 자리는 모두 <div class="photo"> 입니다. 안의 <span>을 지우고 <img>를 넣으면
+  칸 크기에 맞춰 자동으로 채워집니다.
+    전:  <div class="photo"><span>라떼 사진</span></div>
+    후:  <div class="photo"><img src="images/파일이름.jpg" alt="라떼"></div>
+-->
+<style>
+:root {
+  --ink: #16212b;
+  --sub: #55636f;
+  --line: #d9dfe4;
+  --bg: #ffffff;
+  --mist: #f0f3f5;
+  --blue: #234e68;
+  --blue-deep: #173546;
+  --yellow: #f2b632;
+  --photo: #dbe2e7;
+  --wrap: 1200px;
+  --gutter: 24px;
+  --header: 84px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--header); }
+body {
+  font-family: Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.wrap { width: 100%; max-width: calc(var(--wrap) + var(--gutter) * 2); margin: 0 auto; padding: 0 var(--gutter); }
+.section { padding: 104px 0; }
+.section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 40px; }
+h2 { font-size: clamp(28px, 3.4vw, 42px); font-weight: 800; line-height: 1.25; letter-spacing: -0.025em; }
+.more { flex: none; font-weight: 600; border-bottom: 2px solid currentColor; padding-bottom: 2px; }
+.more:hover { color: var(--blue); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 28px; border-radius: 4px; font-weight: 700; transition: background-color .2s, color .2s; }
+.btn-yellow { background: var(--yellow); color: var(--ink); }
+.btn-yellow:hover { background: #ffca55; }
+.btn-line { border: 1.5px solid currentColor; }
+.btn-line:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* 사진 자리 */
+.photo { position: relative; display: grid; place-items: center; overflow: hidden; background: var(--photo); color: var(--sub); font-size: 14px; text-align: center; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo span { padding: 16px; }
+
+/* 헤더 */
+.header { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); }
+.header-in { display: flex; align-items: center; height: var(--header); gap: 32px; }
+.logo { font-size: 24px; font-weight: 900; letter-spacing: -0.03em; color: var(--blue-deep); white-space: nowrap; }
+.logo b { background: var(--yellow); padding: 2px 7px; border-radius: 3px; margin-right: 5px; }
+.gnb { margin-left: auto; }
+.gnb > ul { display: flex; }
+.gnb > ul > li > a { display: flex; align-items: center; height: var(--header); padding: 0 24px; font-size: 17px; font-weight: 700; }
+.gnb li:hover > a, .gnb li:focus-within > a { color: var(--blue); box-shadow: inset 0 -3px var(--yellow); }
+.sub { position: absolute; left: 0; right: 0; top: 100%; background: var(--blue-deep); color: #fff; visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
+.gnb li:hover > .sub, .gnb li:focus-within > .sub { visibility: visible; opacity: 1; }
+.sub ul { display: flex; justify-content: flex-end; gap: 40px; padding-top: 24px; padding-bottom: 24px; }
+.sub a:hover { color: var(--yellow); }
+.util { display: flex; gap: 18px; font-size: 14px; color: var(--sub); white-space: nowrap; }
+.util a:hover { color: var(--ink); }
+.burger { display: none; width: 44px; height: 44px; margin-left: auto; position: relative; }
+.burger i { position: absolute; left: 10px; right: 10px; height: 2px; background: var(--ink); transition: transform .2s, opacity .2s; }
+.burger i:nth-child(1) { top: 14px; }
+.burger i:nth-child(2) { top: 21px; }
+.burger i:nth-child(3) { top: 28px; }
+.burger[aria-expanded="true"] i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.burger[aria-expanded="true"] i:nth-child(2) { opacity: 0; }
+.burger[aria-expanded="true"] i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* 메인 슬라이드 */
+.hero { position: relative; background: var(--blue); }
+.slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.slides::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; scroll-snap-align: start; display: grid; grid-template-columns: 42% 58%; min-height: min(640px, calc(100vh - 150px)); }
+.slide-text { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; color: #fff; padding: 64px 48px 96px max(var(--gutter), calc((100vw - var(--wrap)) / 2)); }
+.slide-text h1, .slide-text h2 { font-size: clamp(34px, 4.4vw, 60px); font-weight: 800; line-height: 1.18; letter-spacing: -0.035em; }
+.slide-text p { margin: 20px 0 32px; font-size: 18px; color: #d5e2ea; max-width: 26em; }
+.hero-ctrl { position: absolute; bottom: 32px; left: max(var(--gutter), calc((100vw - var(--wrap)) / 2)); display: flex; align-items: center; gap: 8px; color: #fff; }
+.hero-ctrl button { width: 44px; height: 44px; border: 1.5px solid rgba(255,255,255,.55); border-radius: 50%; font-size: 18px; line-height: 1; }
+.hero-ctrl button:hover { background: #fff; color: var(--blue); }
+.hero-ctrl output { min-width: 60px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* 공지 */
+.notice { background: var(--ink); color: #fff; }
+.notice .wrap { display: flex; align-items: center; gap: 20px; min-height: 64px; }
+.notice strong { color: var(--yellow); flex: none; }
+.notice-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.notice-title:hover, .notice-all:hover { text-decoration: underline; }
+.notice-all { flex: none; font-size: 14px; color: #c3ccd3; }
+
+/* 메뉴 */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+.tabs button { min-height: 44px; padding: 0 22px; border: 1.5px solid var(--line); border-radius: 999px; font-weight: 600; }
+.tabs button:hover { border-color: var(--blue); }
+.tabs button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 24px; }
+.menu-grid .photo { aspect-ratio: 4 / 5; border-radius: 6px; margin-bottom: 16px; }
+.menu-grid h3 { font-size: 19px; font-weight: 700; }
+.menu-grid p { color: var(--sub); font-size: 15px; }
+.menu-grid .price { margin-top: 6px; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* 시즌 */
+.season { background: var(--yellow); }
+.season-in { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.season p { margin: 20px 0 32px; font-size: 18px; max-width: 28em; }
+.season-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.season-photos .photo { aspect-ratio: 3 / 4; border-radius: 6px; background: #ffe0a0; color: #5f4710; }
+.season-photos .photo:last-child { margin-top: 56px; margin-bottom: -56px; }
+
+/* 스토리 */
+.story-in { display: grid; grid-template-columns: 7fr 5fr; align-items: center; }
+.story .photo { aspect-ratio: 3 / 2; border-radius: 6px; }
+.story-text { position: relative; background: var(--bg); padding: 48px 0 48px 56px; margin-left: -72px; border-radius: 6px 0 0 6px; }
+.story-text p { margin: 20px 0 28px; color: var(--sub); font-size: 17px; }
+
+/* 이벤트 */
+.events { background: var(--mist); }
+.event-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px; }
+.event { display: flex; flex-direction: column; background: var(--bg); border-radius: 6px; overflow: hidden; }
+.event .photo { height: 260px; flex: none; }
+.event div:last-child { padding: 24px; }
+.event h3 { font-size: 20px; line-height: 1.4; }
+.event p { margin-top: 8px; color: var(--sub); font-size: 15px; }
+.event:hover h3 { color: var(--blue); }
+
+/* 멤버십 */
+.member { background: var(--blue-deep); color: #fff; }
+.member .wrap { display: flex; justify-content: space-between; align-items: center; gap: 32px; padding-top: 64px; padding-bottom: 64px; }
+.member p { margin-top: 10px; color: #c9d8e1; font-size: 17px; }
+.member-btns { display: flex; flex-wrap: wrap; gap: 12px; flex: none; }
+.member .btn-line:hover { background: #fff; color: var(--ink); border-color: #fff; }
+
+/* 매장 */
+.store-in { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.store-photo { min-height: 520px; border-radius: 6px; }
+.store-side { display: flex; flex-direction: column; gap: 24px; }
+.store-info { background: var(--mist); border-radius: 6px; padding: 36px; }
+.store-info h3 { font-size: 24px; margin-bottom: 16px; }
+.store-info dl { display: grid; grid-template-columns: 88px 1fr; gap: 10px 0; }
+.store-info dt { font-weight: 700; }
+.store-info dd { color: var(--sub); }
+.store-map { flex: 1; min-height: 240px; border-radius: 6px; }
+
+/* 푸터 */
+.footer { background: var(--ink); color: #b9c3cb; font-size: 15px; }
+.footer-top { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 32px; padding-top: 64px; padding-bottom: 48px; }
+.footer .logo { color: #fff; }
+.footer .logo b { color: var(--ink); }
+.footer h3 { color: #fff; font-size: 16px; margin-bottom: 12px; }
+.footer li { margin-bottom: 6px; }
+.footer a:hover { color: var(--yellow); }
+.footer-bottom { border-top: 1px solid #34414c; padding: 24px 0 40px; font-size: 14px; }
+.footer-bottom .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
+.footer-bottom ul { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+
+@media (max-width: 1000px) {
+  :root { --header: 68px; }
+  .section { padding: 72px 0; }
+  .burger { display: block; }
+  .util { display: none; }
+  .gnb { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--bg); max-height: calc(100vh - var(--header)); overflow-y: auto; border-bottom: 1px solid var(--line); }
+  .gnb.open { display: block; }
+  .gnb > ul { display: block; padding: 8px var(--gutter) 24px; }
+  .gnb > ul > li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .gnb > ul > li > a { height: 40px; padding: 0; }
+  .gnb li:hover > a, .gnb li:focus-within > a { box-shadow: none; }
+  .sub { position: static; visibility: visible; opacity: 1; background: none; color: var(--sub); }
+  .sub .wrap { padding: 0; }
+  .sub ul { flex-wrap: wrap; justify-content: flex-start; gap: 4px 20px; }
+  .sub a { display: block; padding: 6px 0; }
+  .sub a:hover { color: var(--blue); }
+  .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 32px 16px; }
+  .season-in, .story-in, .store-in { grid-template-columns: 1fr; }
+  .season-in { gap: 40px; }
+  .season-photos .photo:last-child { margin: 0; }
+  .story-text { margin: 0; padding: 32px 0 0; }
+  .event-grid { grid-template-columns: 1fr 1fr; }
+  .event:first-child { grid-column: 1 / -1; }
+  .member .wrap { flex-direction: column; align-items: flex-start; }
+  .store-photo { min-height: 0; aspect-ratio: 3 / 2; }
+  .footer-top { grid-template-columns: repeat(3, 1fr); }
+  .footer-top > :first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  :root { --gutter: 20px; }
+  .slide { grid-template-columns: 1fr; grid-template-rows: 280px 1fr; min-height: 0; }
+  .slide .photo { order: -1; }
+  .slide-text { padding: 36px var(--gutter) 104px; }
+  .slide-text p { font-size: 16px; margin: 14px 0 24px; }
+  .section-head { margin-bottom: 28px; }
+  .notice .wrap { gap: 12px; }
+  .event-grid { grid-template-columns: 1fr; }
+  .event .photo { height: 200px; }
+  .store-info { padding: 28px 24px; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<header class="header" id="top">
+  <div class="wrap header-in">
+    <a class="logo" href="#top"><b>1130</b>CAFE</a>
+    <button class="burger" type="button" aria-label="전체 메뉴" aria-expanded="false" aria-controls="gnb"><i></i><i></i><i></i></button>
+    <nav class="gnb" id="gnb" aria-label="주 메뉴">
+      <ul>
+        <li><a href="#menu">메뉴</a>
+          <div class="sub"><ul class="wrap">
+            <li><a href="#menu" data-go="coffee">커피</a></li>
+            <li><a href="#menu" data-go="drink">음료</a></li>
+            <li><a href="#menu" data-go="dessert">디저트</a></li>
+            <li><a href="#season">시즌 메뉴</a></li>
+          </ul></div>
+        </li>
+        <li><a href="#story">스토리</a></li>
+        <li><a href="#event">이벤트</a></li>
+        <li><a href="#store">매장 안내</a></li>
+      </ul>
+    </nav>
+    <div class="util"><a href="#member">로그인</a><a href="#member">회원가입</a></div>
+  </div>
+</header>
+
+<main>
+  <!-- 메인 슬라이드 -->
+  <section class="hero" aria-label="메인 슬라이드">
+    <div class="slides" tabindex="0" aria-label="슬라이드 목록">
+      <div class="slide">
+        <div class="slide-text">
+          <h1>오늘도, 커피<br>한 잔의 여유</h1>
+          <p>메인 문구가 들어갈 자리입니다. 카페를 소개하는 한두 문장을 적어주세요.</p>
+          <a class="btn btn-yellow" href="#menu">메뉴 보기</a>
+        </div>
+        <div class="photo"><span>메인 사진 1</span></div>
+      </div>
+      <div class="slide">
+        <div class="slide-text">
+          <h2>이 계절의<br>새로운 메뉴</h2>
+          <p>시즌 메뉴를 소개하는 문구가 들어갈 자리입니다.</p>
+          <a class="btn btn-yellow" href="#season">시즌 메뉴 보기</a>
+        </div>
+        <div class="photo"><span>메인 사진 2</span></div>
+      </div>
+      <div class="slide">
+        <div class="slide-text">
+          <h2>머물고 싶은<br>공간</h2>
+          <p>매장 분위기를 소개하는 문구가 들어갈 자리입니다.</p>
+          <a class="btn btn-yellow" href="#store">매장 안내</a>
+        </div>
+        <div class="photo"><span>메인 사진 3</span></div>
+      </div>
+    </div>
+    <div class="hero-ctrl">
+      <button type="button" data-step="-1" aria-label="이전 슬라이드">‹</button>
+      <output>1 / 3</output>
+      <button type="button" data-step="1" aria-label="다음 슬라이드">›</button>
+    </div>
+  </section>
+
+  <!-- 공지 -->
+  <div class="notice">
+    <div class="wrap">
+      <strong>공지</strong>
+      <a class="notice-title" href="#event">공지사항 제목이 들어갈 자리입니다</a>
+      <a class="notice-all" href="#event">전체 보기</a>
+    </div>
+  </div>
+
+  <!-- 메뉴 -->
+  <section class="section" id="menu">
+    <div class="wrap">
+      <div class="section-head"><h2>추천 메뉴</h2></div>
+      <div class="tabs" role="group" aria-label="메뉴 분류">
+        <button type="button" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" data-filter="coffee" aria-pressed="false">커피</button>
+        <button type="button" data-filter="drink" aria-pressed="false">음료</button>
+        <button type="button" data-filter="dessert" aria-pressed="false">디저트</button>
+      </div>
+      <ul class="menu-grid">
+        <li data-cat="coffee"><div class="photo"><span>라떼 사진</span></div><h3>카페 라떼</h3><p>메뉴 설명</p><p class="price">0,000원</p></li>
+        <li data-cat="drink"><div class="photo"><span>딸기라떼 사진</span></div><h3>딸기 라떼</h3><p>메뉴 설명</p><p class="price">0,000원</p></li>
+        <li data-cat="drink"><div class="photo"><span>에이드 사진</span></div><h3>에이드</h3><p>메뉴 설명</p><p class="price">0,000원</p></li>
+        <li data-cat="dessert"><div class="photo"><span>티라미수 사진</span></div><h3>티라미수</h3><p>메뉴 설명</p><p class="price">0,000원</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 시즌 메뉴 -->
+  <section class="section season" id="season">
+    <div class="wrap season-in">
+      <div>
+        <h2>지금만 만날 수 있는<br>시즌 메뉴</h2>
+        <p>시즌 메뉴를 소개하는 문구가 들어갈 자리입니다. 재료나 맛의 특징을 적어주세요.</p>
+        <a class="btn btn-line" href="#menu">전체 메뉴 보기</a>
+      </div>
+      <div class="season-photos">
+        <div class="photo"><span>시즌 메뉴 사진 1</span></div>
+        <div class="photo"><span>시즌 메뉴 사진 2</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 스토리 -->
+  <section class="section story" id="story">
+    <div class="wrap story-in">
+      <div class="photo"><span>핸드드립 사진</span></div>
+      <div class="story-text">
+        <h2>한 방울씩<br>정성껏 내립니다</h2>
+        <p>카페 이야기가 들어갈 자리입니다. 원두, 로스팅, 추출 방식처럼 우리 카페가 중요하게 생각하는 것을 적어주세요.</p>
+        <a class="more" href="#store">매장에서 만나기</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 이벤트 -->
+  <section class="section events" id="event">
+    <div class="wrap">
+      <div class="section-head"><h2>이벤트와 소식</h2><a class="more" href="#event">전체 보기</a></div>
+      <div class="event-grid">
+        <a class="event" href="#event"><div class="photo"><span>이벤트 사진 1</span></div><div><h3>이벤트 제목</h3><p>0000.00.00 ~ 0000.00.00</p></div></a>
+        <a class="event" href="#event"><div class="photo"><span>이벤트 사진 2</span></div><div><h3>이벤트 제목</h3><p>0000.00.00 ~ 0000.00.00</p></div></a>
+        <a class="event" href="#event"><div class="photo"><span>이벤트 사진 3</span></div><div><h3>이벤트 제목</h3><p>0000.00.00 ~ 0000.00.00</p></div></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 멤버십 -->
+  <section class="member" id="member">
+    <div class="wrap">
+      <div><h2>1130 멤버십</h2><p>멤버십 혜택을 소개하는 문구가 들어갈 자리입니다.</p></div>
+      <div class="member-btns"><a class="btn btn-yellow" href="#member">회원가입</a><a class="btn btn-line" href="#member">로그인</a></div>
+    </div>
+  </section>
+
+  <!-- 매장 안내 -->
+  <section class="section" id="store">
+    <div class="wrap">
+      <div class="section-head"><h2>매장 안내</h2></div>
+      <div class="store-in">
+        <div class="photo store-photo"><span>매장 내부 사진</span></div>
+        <div class="store-side">
+          <div class="store-info">
+            <h3>1130 CAFE</h3>
+            <dl>
+              <dt>주소</dt><dd>주소 입력</dd>
+              <dt>영업시간</dt><dd>00:00 ~ 00:00</dd>
+              <dt>전화</dt><dd>000-0000-0000</dd>
+              <dt>주차</dt><dd>주차 안내 입력</dd>
+            </dl>
+          </div>
+          <div class="photo store-map"><span>지도</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 푸터 -->
+<footer class="footer">
+  <div class="wrap footer-top">
+    <a class="logo" href="#top"><b>1130</b>CAFE</a>
+    <div><h3>카페</h3><ul><li><a href="#story">스토리</a></li><li><a href="#store">매장 안내</a></li></ul></div>
+    <div><h3>메뉴</h3><ul><li><a href="#menu">추천 메뉴</a></li><li><a href="#season">시즌 메뉴</a></li></ul></div>
+    <div><h3>고객지원</h3><ul><li><a href="#event">공지사항</a></li><li><a href="#store">문의하기</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <div class="wrap">
+      <p>상호 1130 CAFE · 대표 이름 입력 · 사업자등록번호 000-00-00000</p>
+      <ul><li><a href="#top">이용약관</a></li><li><a href="#top">개인정보처리방침</a></li></ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+// 모바일 메뉴
+const burger = document.querySelector('.burger');
+const gnb = document.querySelector('#gnb');
+function setMenu(open) {
+  gnb.classList.toggle('open', open);
+  burger.setAttribute('aria-expanded', open);
+}
+burger.addEventListener('click', () => setMenu(!gnb.classList.contains('open')));
+gnb.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+// 메인 슬라이드
+const slides = document.querySelector('.slides');
+const count = slides.children.length;
+const output = document.querySelector('.hero-ctrl output');
+const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+const current = () => Math.round(slides.scrollLeft / slides.clientWidth);
+document.querySelectorAll('[data-step]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const next = (current() + Number(btn.dataset.step) + count) % count;
+    slides.scrollTo({ left: next * slides.clientWidth, behavior: smooth });
+  });
+});
+slides.addEventListener('scroll', () => { output.textContent = `${current() + 1} / ${count}`; });
+
+// 메뉴 분류
+const tabs = document.querySelectorAll('[data-filter]');
+function filterMenu(cat) {
+  tabs.forEach(t => t.setAttribute('aria-pressed', t.dataset.filter === cat));
+  document.querySelectorAll('[data-cat]').forEach(item => {
+    item.hidden = cat !== 'all' && item.dataset.cat !== cat;
+  });
+}
+tabs.forEach(t => t.addEventListener('click', () => filterMenu(t.dataset.filter)));
+document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => filterMenu(a.dataset.go)));
+</script>
+</body>
+</html>
