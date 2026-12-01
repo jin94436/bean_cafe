@@ -3,10 +3,204 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="0; url=cafe.html">
 <title>Bean Cafe</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<!--
+  [사진 넣는 방법]
+  사진 자리는 모두 <div class="photo"> 입니다. 안의 <span>을 지우고 <img>를 넣으면
+  칸 크기에 맞춰 자동으로 채워집니다.
+    전:  <div class="photo"><span>라떼 사진</span></div>
+    후:  <div class="photo"><img src="images/파일이름.jpg" alt="라떼"></div>
+-->
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<a href="cafe.html">Bean Cafe로 이동</a>
+
+<!-- 헤더 -->
+<header class="header" id="top">
+  <div class="wrap header-in">
+    <a class="logo" href="#top"><b>Bean</b>Cafe</a>
+    <button class="burger" type="button" aria-label="전체 메뉴" aria-expanded="false" aria-controls="gnb"><i></i><i></i><i></i></button>
+    <nav class="gnb" id="gnb" aria-label="주 메뉴">
+      <ul>
+        <li><a href="#menu">메뉴</a>
+          <div class="sub"><ul class="wrap">
+            <li><a href="#menu" data-go="coffee">커피</a></li>
+            <li><a href="#menu" data-go="drink">음료</a></li>
+            <li><a href="#menu" data-go="dessert">디저트</a></li>
+            <li><a href="#season">시즌 메뉴</a></li>
+          </ul></div>
+        </li>
+        <li><a href="#story">스토리</a></li>
+        <li><a href="#event">이벤트</a></li>
+        <li><a href="#store">매장 안내</a></li>
+      </ul>
+    </nav>
+    <div class="util"><a href="#member">로그인</a><a href="#member">회원가입</a></div>
+  </div>
+</header>
+
+<main>
+  <!-- 메인 슬라이드 -->
+  <section class="hero" aria-label="메인 슬라이드">
+    <div class="slides" tabindex="0" aria-label="슬라이드 목록">
+      <div class="slide">
+        <div class="slide-text">
+          <h1>오늘도, 커피<br>한 잔의 여유</h1>
+          <p>메인 문구가 들어갈 자리입니다. 카페를 소개하는 한두 문장을 적어주세요.</p>
+          <a class="btn btn-yellow" href="#menu">메뉴 보기</a>
+        </div>
+        <div class="photo"><img src="cafeimages/cafe-interior.jpg" alt="테이블과 바가 보이는 카페 내부"></div>
+      </div>
+      <div class="slide">
+        <div class="slide-text">
+          <h2>이 계절의<br>새로운 메뉴</h2>
+          <p>시즌 메뉴를 소개하는 문구가 들어갈 자리입니다.</p>
+          <a class="btn btn-yellow" href="#season">시즌 메뉴 보기</a>
+        </div>
+        <div class="photo"><span>메인 사진 2</span></div>
+      </div>
+      <div class="slide">
+        <div class="slide-text">
+          <h2>머물고 싶은<br>공간</h2>
+          <p>매장 분위기를 소개하는 문구가 들어갈 자리입니다.</p>
+          <a class="btn btn-yellow" href="#store">매장 안내</a>
+        </div>
+        <div class="photo"><span>메인 사진 3</span></div>
+      </div>
+    </div>
+    <div class="hero-ctrl">
+      <button type="button" data-step="-1" aria-label="이전 슬라이드">‹</button>
+      <output>1 / 3</output>
+      <button type="button" data-step="1" aria-label="다음 슬라이드">›</button>
+    </div>
+  </section>
+
+  <!-- 공지 -->
+  <div class="notice">
+    <div class="wrap">
+      <strong>공지</strong>
+      <a class="notice-title" href="#event">공지사항 제목이 들어갈 자리입니다</a>
+      <a class="notice-all" href="#event">전체 보기</a>
+    </div>
+  </div>
+
+  <!-- 메뉴 -->
+  <section class="section" id="menu">
+    <div class="wrap">
+      <div class="section-head"><h2>추천 메뉴</h2></div>
+      <div class="tabs" role="group" aria-label="메뉴 분류">
+        <button type="button" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" data-filter="coffee" aria-pressed="false">커피</button>
+        <button type="button" data-filter="drink" aria-pressed="false">음료</button>
+        <button type="button" data-filter="dessert" aria-pressed="false">디저트</button>
+      </div>
+      <!-- 메뉴는 js/main.js가 수파베이스 menus 표에서 불러와 채웁니다 -->
+      <p class="menu-status" role="status">메뉴를 불러오는 중입니다.</p>
+      <ul class="menu-grid"></ul>
+      <nav class="pages" aria-label="메뉴 페이지" hidden></nav>
+    </div>
+  </section>
+
+  <!-- 시즌 메뉴 -->
+  <section class="section season" id="season">
+    <div class="wrap season-in">
+      <div>
+        <h2>지금만 만날 수 있는<br>시즌 메뉴</h2>
+        <p>시즌 메뉴를 소개하는 문구가 들어갈 자리입니다. 재료나 맛의 특징을 적어주세요.</p>
+        <a class="btn btn-line" href="#menu">전체 메뉴 보기</a>
+      </div>
+      <div class="season-photos">
+        <div class="photo"><span>시즌 메뉴 사진 1</span></div>
+        <div class="photo"><span>시즌 메뉴 사진 2</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 스토리 -->
+  <section class="section story" id="story">
+    <div class="wrap story-in">
+      <div class="photo"><span>핸드드립 사진</span></div>
+      <div class="story-text">
+        <h2>한 방울씩<br>정성껏 내립니다</h2>
+        <p>카페 이야기가 들어갈 자리입니다. 원두, 로스팅, 추출 방식처럼 우리 카페가 중요하게 생각하는 것을 적어주세요.</p>
+        <a class="more" href="#store">매장에서 만나기</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 이벤트 -->
+  <section class="section events" id="event">
+    <div class="wrap">
+      <div class="section-head"><h2>이벤트와 소식</h2><a class="more" href="#event">전체 보기</a></div>
+      <div class="event-grid">
+        <a class="event" href="#event"><div class="photo"><span>이벤트 사진 1</span></div><div><h3>이벤트 제목</h3><p>0000.00.00 ~ 0000.00.00</p></div></a>
+        <a class="event" href="#event"><div class="photo"><span>이벤트 사진 2</span></div><div><h3>이벤트 제목</h3><p>0000.00.00 ~ 0000.00.00</p></div></a>
+        <a class="event" href="#event"><div class="photo"><span>이벤트 사진 3</span></div><div><h3>이벤트 제목</h3><p>0000.00.00 ~ 0000.00.00</p></div></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 멤버십 -->
+  <section class="member" id="member">
+    <div class="wrap">
+      <div><h2>Bean Cafe 멤버십</h2><p>멤버십 혜택을 소개하는 문구가 들어갈 자리입니다.</p></div>
+      <div class="member-btns"><a class="btn btn-yellow" href="#member">회원가입</a><a class="btn btn-line" href="#member">로그인</a></div>
+    </div>
+  </section>
+
+  <!-- 매장 안내 -->
+  <section class="section" id="store">
+    <div class="wrap">
+      <div class="section-head"><h2>매장 안내</h2></div>
+      <div class="store-in">
+        <div class="photo store-photo"><span>매장 내부 사진</span></div>
+        <div class="store-side">
+          <div class="store-info">
+            <h3>Bean Cafe</h3>
+            <dl>
+              <dt>주소</dt><dd>주소 입력</dd>
+              <dt>영업시간</dt><dd>00:00 ~ 00:00</dd>
+              <dt>전화</dt><dd>000-0000-0000</dd>
+              <dt>주차</dt><dd>주차 안내 입력</dd>
+            </dl>
+          </div>
+          <div class="photo store-map"><span>지도</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 푸터 -->
+<footer class="footer">
+  <div class="wrap footer-top">
+    <a class="logo" href="#top"><b>Bean</b>Cafe</a>
+    <div><h3>카페</h3><ul><li><a href="#story">스토리</a></li><li><a href="#store">매장 안내</a></li></ul></div>
+    <div><h3>메뉴</h3><ul><li><a href="#menu">추천 메뉴</a></li><li><a href="#season">시즌 메뉴</a></li></ul></div>
+    <div><h3>고객지원</h3><ul><li><a href="#event">공지사항</a></li><li><a href="#store">문의하기</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <div class="wrap">
+      <p>상호 Bean Cafe · 대표 이름 입력 · 사업자등록번호 000-00-00000</p>
+      <ul><li><a href="#top">이용약관</a></li><li><a href="#top">개인정보처리방침</a></li></ul>
+    </div>
+  </div>
+</footer>
+
+<!-- 메뉴 설명 팝업 -->
+<dialog class="popup" aria-labelledby="popup-name">
+  <div class="popup-in">
+    <button class="popup-close" type="button" aria-label="닫기">×</button>
+    <div class="photo"></div>
+    <div class="popup-text">
+      <h2 id="popup-name"></h2>
+      <p class="price"></p>
+      <p class="desc"></p>
+    </div>
+  </div>
+</dialog>
+
+<script src="js/main.js"></script>
 </body>
 </html>
