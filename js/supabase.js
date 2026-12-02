@@ -91,6 +91,33 @@ const auth = {
     return false;
   },
 
+  // 수파베이스에 물어봐서 지금 로그인이 유효한지 확인하고 최신 회원 정보를 돌려줍니다
+  // 로그인 시간이 지났으면 refresh_token으로 연장하고, 그래도 안 되면 로그아웃 처리 후 null
+  async getUser() {
+    const session = this.getSession();
+    if (!session?.access_token) return null;
+    const fetchUser = token => fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+    });
+    try {
+      let res = await fetchUser(session.access_token);
+      if (res.status === 401 || res.status === 403) {
+        if (!session.refresh_token) throw new Error('로그인 만료');
+        const fresh = await authRequest('token?grant_type=refresh_token', { refresh_token: session.refresh_token });
+        this.saveSession(fresh);
+        res = await fetchUser(fresh.access_token);
+      }
+      if (!res.ok) throw new Error(res.status);
+      const user = await res.json();
+      this.saveSession({ ...this.getSession(), user });
+      return user;
+    } catch (err) {
+      console.error('로그인 확인 실패:', err);
+      writeStore(localStorage, SESSION_KEY, null);
+      return null;
+    }
+  },
+
   // 간편로그인: 해당 회사 로그인 화면으로 이동합니다 (수파베이스에서 켠 것만 작동)
   // 로그인이 끝나면 HOME_URL#access_token=... 으로 돌아오고, fromAuthLink()가 처리합니다
   signInWith(provider) {

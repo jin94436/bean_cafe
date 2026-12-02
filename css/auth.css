@@ -29,3 +29,10 @@
 
 .auth-foot { margin-top: 28px; font-size: 15px; color: var(--sub); }
 .auth-foot a { margin-left: 6px; font-weight: 700; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+
+/* 내 정보 페이지 */
+.mypage-status { margin-top: 28px; color: var(--sub); }
+.mypage-info { display: grid; grid-template-columns: 96px 1fr; gap: 14px 12px; margin-top: 28px; padding: 24px; background: var(--mist); border-radius: 6px; text-align: left; }
+.mypage-info dt { font-weight: 700; }
+.mypage-info dd { min-width: 0; color: var(--sub); overflow-wrap: anywhere; }
+.mypage-btns { display: grid; gap: 10px; margin-top: 24px; }

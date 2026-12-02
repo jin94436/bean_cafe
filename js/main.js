@@ -192,7 +192,9 @@ async function initLogin() {
       await auth.signOut();
       location.reload();
     });
-    document.querySelector('.util').replaceChildren(make('span', '', `${name}님`), logout);
+    const mypage = make('a', '', '내 정보');
+    mypage.href = 'mypage.html';
+    document.querySelector('.util').replaceChildren(make('span', '', `${name}님`), mypage, logout);
     if (linkResult === 'signup') alert(`${name}님, 가입이 완료되었습니다!`);
     return;
   }
