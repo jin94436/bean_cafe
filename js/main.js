@@ -171,22 +171,32 @@ document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', 
 
 loadMenus();
 
-// 로그인 상태: 로그인했으면 헤더에 이름과 로그아웃 버튼을 보여줍니다
-const session = auth.getSession();
-if (session) {
-  const user = session.user || {};
-  const name = user.user_metadata?.name || user.email || '회원';
-  const logout = make('button', '', '로그아웃');
-  logout.type = 'button';
-  logout.addEventListener('click', async () => {
-    await auth.signOut();
-    location.reload();
-  });
-  document.querySelector('.util').replaceChildren(make('span', '', `${name}님`), logout);
-}
-
-// 처음 들어왔을 때 로그인 창
-// 로그인했거나, 이번에 둘러보기/간편로그인으로 들어온 경우에는 띄우지 않습니다
+// 로그인 상태와 처음 들어왔을 때 로그인 창
 const entry = document.querySelector('.entry');
 entry.addEventListener('cancel', e => e.preventDefault()); // Esc로 닫지 않고 셋 중 하나를 고르게 합니다
-if (!session && !auth.getEntry()) entry.showModal();
+
+async function initLogin() {
+  // 가입 확인 메일의 링크로 들어온 경우 먼저 처리합니다
+  const linkResult = await auth.fromEmailLink();
+  if (linkResult === 'error') alert('인증 링크가 만료되었거나 이미 사용되었습니다. 로그인해 주세요.');
+
+  // 로그인했으면 헤더에 이름과 로그아웃 버튼을 보여줍니다
+  const session = auth.getSession();
+  if (session) {
+    const user = session.user || {};
+    const name = user.user_metadata?.name || user.email || '회원';
+    const logout = make('button', '', '로그아웃');
+    logout.type = 'button';
+    logout.addEventListener('click', async () => {
+      await auth.signOut();
+      location.reload();
+    });
+    document.querySelector('.util').replaceChildren(make('span', '', `${name}님`), logout);
+    if (linkResult === 'ok') alert(`${name}님, 가입이 완료되었습니다!`);
+    return;
+  }
+
+  // 로그인하지 않았고, 이번에 둘러보기/간편로그인으로 들어온 것도 아니면 로그인 창을 띄웁니다
+  if (!auth.getEntry()) entry.showModal();
+}
+initLogin();

@@ -3,6 +3,9 @@
 const SUPABASE_URL = 'https://uccsckadvdbvorijjnlf.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_L00I-ibfQY2xKJPMtwhwbA_CA6QksWy';
 
+// 가입 확인 메일의 링크를 누르면 돌아올 주소 (지금 사이트 폴더의 index.html)
+const HOME_URL = new URL('index.html', location.href).href;
+
 // 브라우저에 저장하는 이름
 const SESSION_KEY = 'beancafe_session'; // 로그인 정보 (브라우저를 닫아도 유지)
 const ENTRY_KEY = 'beancafe_entry';     // 둘러보기/간편로그인으로 들어왔는지 (탭을 닫으면 사라짐)
@@ -74,7 +77,8 @@ const auth = {
 
   // 회원가입. 바로 로그인되면 true, 확인 메일을 기다려야 하면 false
   async signUp(email, password, name) {
-    const data = await authRequest('signup', { email, password, data: { name } });
+    // redirect_to를 적지 않으면 수파베이스가 사이트 첫 주소(github.io/)로 보내서 404가 납니다
+    const data = await authRequest(`signup?redirect_to=${encodeURIComponent(HOME_URL)}`, { email, password, data: { name } });
     if (data.access_token) {
       this.saveSession(data);
       return true;
@@ -85,6 +89,32 @@ const auth = {
       throw new Error('이미 가입된 이메일입니다.');
     }
     return false;
+  },
+
+  // 가입 확인 메일 링크로 돌아왔을 때 주소 뒤(#access_token=...)의 로그인 정보를 저장합니다
+  // 돌려주는 값: 'ok'(로그인됨), 'error'(링크 오류), ''(해당 없음)
+  async fromEmailLink() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const token = params.get('access_token');
+    const failed = params.get('error');
+    if (!token && !failed) return '';
+    history.replaceState(null, '', location.pathname + location.search); // 주소창의 긴 글자 지우기
+    if (failed) {
+      console.error('인증 링크 오류:', params.get('error_description'));
+      return 'error';
+    }
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(res.status);
+      const user = await res.json();
+      this.saveSession({ access_token: token, refresh_token: params.get('refresh_token'), user });
+      return 'ok';
+    } catch (err) {
+      console.error('인증 후 회원 정보 불러오기 실패:', err);
+      return 'error';
+    }
   },
 
   async signOut() {
