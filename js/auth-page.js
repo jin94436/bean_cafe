@@ -9,6 +9,9 @@ function showMsg(text, ok = false) {
   msg.classList.toggle('ok', ok);
 }
 
+// 로고를 누르면 메인으로 가되, 처음의 로그인/둘러보기 선택 창부터 다시 보여줍니다
+document.querySelector('.auth > .logo').addEventListener('click', () => auth.setEntry(null));
+
 // 간편로그인 아이콘: 아직 연결 전이라 누르면 바로 메인으로 이동합니다
 document.querySelectorAll('[data-social]').forEach(btn => {
   btn.addEventListener('click', () => {

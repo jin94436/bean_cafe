@@ -133,7 +133,7 @@ html:has(dialog[open]) { overflow: hidden; }
 
 /* 처음 들어왔을 때 로그인 창 */
 .entry { margin: auto; width: min(420px, calc(100% - 32px)); border: 0; border-radius: 8px; background: var(--bg); color: var(--ink); }
-.entry::backdrop { background: rgba(22, 33, 43, .65); }
+.entry::backdrop { background: #173546; } /* 선택하기 전에는 메인 화면이 비치지 않게 완전히 가립니다 */
 .entry-in { display: flex; flex-direction: column; align-items: center; padding: 44px 32px 32px; text-align: center; }
 .entry h2 { margin-top: 24px; font-size: 26px; }
 .entry-desc { margin-top: 10px; color: var(--sub); }
