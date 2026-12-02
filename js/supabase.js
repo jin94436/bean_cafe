@@ -22,6 +22,8 @@ const AUTH_ERRORS = {
   signup_disabled: '지금은 회원가입을 받지 않습니다.',
   over_email_send_rate_limit: '메일을 너무 자주 보냈습니다. 잠시 후 다시 시도해 주세요.',
   over_request_rate_limit: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.',
+  same_password: '지금 쓰는 비밀번호와 다른 비밀번호를 입력해 주세요.',
+  reauthentication_needed: '보안을 위해 다시 로그인한 뒤 바꿔 주세요.',
 };
 
 function readStore(store, key) {
@@ -34,12 +36,12 @@ function writeStore(store, key, value) {
   } catch { /* 저장이 막힌 브라우저에서는 저장하지 않고 넘어갑니다 */ }
 }
 
-async function authRequest(path, body, token) {
+async function authRequest(path, body, token, method = 'POST') {
   const headers = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   let res;
   try {
-    res = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, { method: 'POST', headers, body: JSON.stringify(body || {}) });
+    res = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, { method, headers, body: JSON.stringify(body || {}) });
   } catch {
     throw new Error('인터넷 연결을 확인해 주세요.');
   }
@@ -116,6 +118,34 @@ const auth = {
       writeStore(localStorage, SESSION_KEY, null);
       return null;
     }
+  },
+
+  // 회원 정보 바꾸기 (예: { data: { name: '새 이름' } } 또는 { password: '새 비밀번호' })
+  async updateUser(changes) {
+    const user = await authRequest('user', changes, this.getSession()?.access_token, 'PUT');
+    this.saveSession({ ...this.getSession(), user });
+    return user;
+  },
+
+  // 로그인한 회원으로 수파베이스 표 읽기/쓰기 (예: db('favorites?select=menu_id'))
+  async db(path, { method = 'GET', body } = {}) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      method,
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${this.getSession()?.access_token}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      const err = new Error(data.message || `${res.status}`);
+      err.code = data.code;
+      throw err;
+    }
+    return method === 'GET' ? res.json() : null;
   },
 
   // 간편로그인: 해당 회사 로그인 화면으로 이동합니다 (수파베이스에서 켠 것만 작동)
