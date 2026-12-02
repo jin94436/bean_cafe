@@ -176,15 +176,16 @@ const entry = document.querySelector('.entry');
 entry.addEventListener('cancel', e => e.preventDefault()); // Esc로 닫지 않고 셋 중 하나를 고르게 합니다
 
 async function initLogin() {
-  // 가입 확인 메일의 링크로 들어온 경우 먼저 처리합니다
-  const linkResult = await auth.fromEmailLink();
-  if (linkResult === 'error') alert('인증 링크가 만료되었거나 이미 사용되었습니다. 로그인해 주세요.');
+  // 가입 확인 메일 링크나 간편로그인으로 들어온 경우 먼저 처리합니다
+  const linkResult = await auth.fromAuthLink();
+  if (linkResult === 'error') alert('로그인하지 못했습니다. 인증 링크가 만료되었거나 간편로그인이 취소되었어요. 다시 로그인해 주세요.');
 
   // 로그인했으면 헤더에 이름과 로그아웃 버튼을 보여줍니다
   const session = auth.getSession();
   if (session) {
     const user = session.user || {};
-    const name = user.user_metadata?.name || user.email || '회원';
+    const meta = user.user_metadata || {};
+    const name = meta.name || meta.full_name || meta.nickname || meta.preferred_username || user.email || '회원';
     const logout = make('button', '', '로그아웃');
     logout.type = 'button';
     logout.addEventListener('click', async () => {
@@ -192,7 +193,7 @@ async function initLogin() {
       location.reload();
     });
     document.querySelector('.util').replaceChildren(make('span', '', `${name}님`), logout);
-    if (linkResult === 'ok') alert(`${name}님, 가입이 완료되었습니다!`);
+    if (linkResult === 'signup') alert(`${name}님, 가입이 완료되었습니다!`);
     return;
   }
 

@@ -12,9 +12,12 @@ function showMsg(text, ok = false) {
 // 로고를 누르면 메인으로 가되, 처음의 로그인/둘러보기 선택 창부터 다시 보여줍니다
 document.querySelector('.auth > .logo').addEventListener('click', () => auth.setEntry(null));
 
-// 간편로그인 아이콘: 아직 연결 전이라 누르면 바로 메인으로 이동합니다
+// 간편로그인 아이콘
+// 수파베이스에 연결한 것은 실제 로그인 화면으로, 아직 연결 전인 것은 바로 메인으로 이동합니다
+const CONNECTED_SOCIAL = ['kakao'];
 document.querySelectorAll('[data-social]').forEach(btn => {
   btn.addEventListener('click', () => {
+    if (CONNECTED_SOCIAL.includes(btn.dataset.social)) return auth.signInWith(btn.dataset.social);
     auth.setEntry(`social-${btn.dataset.social}`);
     location.href = 'index.html';
   });

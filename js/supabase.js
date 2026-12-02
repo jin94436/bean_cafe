@@ -91,16 +91,22 @@ const auth = {
     return false;
   },
 
-  // 가입 확인 메일 링크로 돌아왔을 때 주소 뒤(#access_token=...)의 로그인 정보를 저장합니다
-  // 돌려주는 값: 'ok'(로그인됨), 'error'(링크 오류), ''(해당 없음)
-  async fromEmailLink() {
+  // 간편로그인: 해당 회사 로그인 화면으로 이동합니다 (수파베이스에서 켠 것만 작동)
+  // 로그인이 끝나면 HOME_URL#access_token=... 으로 돌아오고, fromAuthLink()가 처리합니다
+  signInWith(provider) {
+    location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=${provider}&redirect_to=${encodeURIComponent(HOME_URL)}`;
+  },
+
+  // 가입 확인 메일 링크나 간편로그인으로 돌아왔을 때 주소 뒤(#access_token=...)의 로그인 정보를 저장합니다
+  // 돌려주는 값: 'signup'(메일 인증 완료), 'login'(간편로그인 완료), 'error'(오류), ''(해당 없음)
+  async fromAuthLink() {
     const params = new URLSearchParams(location.hash.slice(1));
     const token = params.get('access_token');
     const failed = params.get('error');
     if (!token && !failed) return '';
     history.replaceState(null, '', location.pathname + location.search); // 주소창의 긴 글자 지우기
     if (failed) {
-      console.error('인증 링크 오류:', params.get('error_description'));
+      console.error('인증 오류:', params.get('error_description'));
       return 'error';
     }
     try {
@@ -110,7 +116,7 @@ const auth = {
       if (!res.ok) throw new Error(res.status);
       const user = await res.json();
       this.saveSession({ access_token: token, refresh_token: params.get('refresh_token'), user });
-      return 'ok';
+      return params.get('type') === 'signup' ? 'signup' : 'login';
     } catch (err) {
       console.error('인증 후 회원 정보 불러오기 실패:', err);
       return 'error';
