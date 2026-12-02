@@ -26,6 +26,11 @@ async function init() {
   const user = await auth.getUser();
   if (!user) return location.replace('login.html');
   showUser(user);
+  // 로그인 유지 시간이 지나면 자동 로그아웃하고 로그인 페이지로 보냅니다
+  auth.watchExpiry(() => {
+    alert('로그인 시간이 지나 자동으로 로그아웃되었어요. 다시 로그인해 주세요.');
+    location.replace('login.html');
+  });
   $('.mypage-status').hidden = true;
   $('.mypage').hidden = false;
   loadFavorites();
@@ -69,7 +74,9 @@ function showUser(user) {
     initial();
   }
 
-  $('[data-form="name"]').elements.name.value = name === '회원' ? '' : name;
+  currentName = name === '회원' ? '' : name;
+  $('[data-form="name"]').elements.name.value = currentName;
+  updateNameButton();
   $('[data-email-only]').hidden = !providers.includes('email');
 }
 
@@ -178,21 +185,51 @@ async function removeFavorite(id, btn) {
 }
 
 // ---------- 이름 변경 ----------
-$('[data-form="name"]').addEventListener('submit', async e => {
+const NAME_MIN = 2;
+const nameForm = $('[data-form="name"]');
+const nameInput = nameForm.elements.name;
+const nameButton = nameForm.querySelector('[type="submit"]');
+const nameError = $('#name-error');
+let currentName = '';
+let nameSaving = false;
+
+// 지금 이름과 다른 이름을 적었을 때만 버튼을 진하게(누를 수 있게) 합니다
+function updateNameButton() {
+  const value = nameInput.value.trim();
+  nameButton.disabled = nameSaving || !value || value === currentName;
+}
+
+function setNameError(text) {
+  nameError.textContent = text;
+  nameInput.setAttribute('aria-invalid', text ? 'true' : 'false');
+}
+
+nameInput.addEventListener('input', () => {
+  showMsg(nameForm, '');
+  // 오류를 한 번 보여준 뒤에는 고쳐지는 즉시 오류를 지웁니다
+  if (nameError.textContent && [...nameInput.value.trim()].length >= NAME_MIN) setNameError('');
+  updateNameButton();
+});
+
+nameForm.addEventListener('submit', async e => {
   e.preventDefault();
-  const form = e.currentTarget;
-  const name = form.elements.name.value.trim();
-  if (!name) return showMsg(form, '새 이름을 입력해 주세요.');
-  const btn = form.querySelector('[type="submit"]');
-  btn.disabled = true;
+  const name = nameInput.value.trim();
+  if ([...name].length < NAME_MIN) {
+    setNameError(`이름은 ${NAME_MIN}글자 이상으로 입력해 주세요.`);
+    return nameInput.focus();
+  }
+  setNameError('');
+  nameSaving = true;
+  updateNameButton();
   try {
     const user = await auth.updateUser({ data: { name } });
     showUser(user);
-    showMsg(form, '이름을 바꿨어요.', true);
+    showMsg(nameForm, '이름을 바꿨어요.', true);
   } catch (err) {
-    showMsg(form, err.message);
+    showMsg(nameForm, err.message);
   } finally {
-    btn.disabled = false;
+    nameSaving = false;
+    updateNameButton();
   }
 });
 

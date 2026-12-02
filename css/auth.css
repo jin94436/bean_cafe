@@ -66,3 +66,11 @@
 .fav-add select:focus-visible { outline: 3px solid var(--yellow); outline-offset: 1px; }
 .fav-add .btn { flex: none; }
 .fav-add .btn:disabled, .my-card .btn:disabled { opacity: .5; cursor: default; }
+
+/* 입력칸 아래 인라인 오류 */
+.field-error { margin-top: -8px; font-size: 14px; color: #c0392b; }
+.field-error:empty { margin: 0 0 -16px; }
+.auth-form input[aria-invalid="true"] { border-color: #c0392b; }
+
+/* 누를 수 없는 버튼은 연하게, 마우스를 올려도 그대로 */
+.btn-line:disabled:hover { background: none; color: inherit; border-color: currentColor; }

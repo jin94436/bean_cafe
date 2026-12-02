@@ -196,6 +196,11 @@ async function initLogin() {
     mypage.href = 'mypage.html';
     document.querySelector('.util').replaceChildren(make('span', '', `${name}님`), mypage, logout);
     if (linkResult === 'signup') alert(`${name}님, 가입이 완료되었습니다!`);
+    // 로그인 유지 시간이 지나면 자동 로그아웃하고 처음 로그인 창을 다시 보여줍니다
+    auth.watchExpiry(() => {
+      alert('로그인 시간이 지나 자동으로 로그아웃되었어요. 다시 로그인해 주세요.');
+      location.reload();
+    });
     return;
   }
 

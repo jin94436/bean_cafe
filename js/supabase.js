@@ -10,6 +10,9 @@ const HOME_URL = new URL('index.html', location.href).href;
 const SESSION_KEY = 'beancafe_session'; // 로그인 정보 (브라우저를 닫아도 유지)
 const ENTRY_KEY = 'beancafe_entry';     // 둘러보기/간편로그인으로 들어왔는지 (탭을 닫으면 사라짐)
 
+// 로그인 유지 시간: 로그인하고 이 시간이 지나면 자동으로 로그아웃됩니다 (분 단위로 바꿀 수 있어요)
+const LOGIN_MINUTES = 60;
+
 // 수파베이스가 보내는 오류를 한글 문구로 바꿉니다
 const AUTH_ERRORS = {
   invalid_credentials: '아이디 또는 비밀번호가 맞지 않습니다.',
@@ -54,15 +57,49 @@ async function authRequest(path, body, token, method = 'POST') {
 }
 
 const auth = {
+  // 저장된 로그인 정보. 로그인 유지 시간이 지났으면 지우고 null을 돌려줍니다
   getSession() {
-    try { return JSON.parse(readStore(localStorage, SESSION_KEY)); } catch { return null; }
+    let session = null;
+    try { session = JSON.parse(readStore(localStorage, SESSION_KEY)); } catch { /* 무시 */ }
+    if (!session) return null;
+    if (this.timeLeft(session) <= 0) {
+      writeStore(localStorage, SESSION_KEY, null);
+      return null;
+    }
+    return session;
   },
-  saveSession(data) {
+
+  // 로그아웃까지 남은 시간(밀리초). 로그인 시각이 없는 예전 정보는 만료로 봅니다
+  timeLeft(session) {
+    if (!session?.logged_in_at) return 0;
+    return session.logged_in_at + LOGIN_MINUTES * 60 * 1000 - Date.now();
+  },
+
+  // newLogin이 true면 지금을 로그인 시각으로 기록하고, 아니면 처음 로그인한 시각을 그대로 둡니다
+  saveSession(data, newLogin = false) {
+    const before = newLogin ? null : this.getSession();
     writeStore(localStorage, SESSION_KEY, JSON.stringify({
       access_token: data.access_token,
       refresh_token: data.refresh_token,
       user: data.user,
+      logged_in_at: before?.logged_in_at || Date.now(),
     }));
+  },
+
+  // 페이지를 열어 둔 채로 로그인 유지 시간이 지나면 onExpire를 실행합니다
+  watchExpiry(onExpire) {
+    let done = false;
+    const check = () => {
+      if (done || this.getSession()) return;
+      done = true;
+      this.setEntry(null);
+      onExpire();
+    };
+    const session = this.getSession();
+    if (!session) return;
+    setTimeout(check, this.timeLeft(session) + 1000);
+    // 컴퓨터가 잠자기에서 깨어나거나 탭으로 돌아왔을 때도 확인
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
   },
   getEntry() {
     try { return readStore(sessionStorage, ENTRY_KEY); } catch { return null; }
@@ -74,7 +111,7 @@ const auth = {
   // 이메일 + 비밀번호로 로그인
   async signIn(email, password) {
     const data = await authRequest('token?grant_type=password', { email, password });
-    this.saveSession(data);
+    this.saveSession(data, true);
   },
 
   // 회원가입. 바로 로그인되면 true, 확인 메일을 기다려야 하면 false
@@ -82,7 +119,7 @@ const auth = {
     // redirect_to를 적지 않으면 수파베이스가 사이트 첫 주소(github.io/)로 보내서 404가 납니다
     const data = await authRequest(`signup?redirect_to=${encodeURIComponent(HOME_URL)}`, { email, password, data: { name } });
     if (data.access_token) {
-      this.saveSession(data);
+      this.saveSession(data, true);
       return true;
     }
     // 메일 확인을 켜 둔 경우, 이미 가입된 이메일이면 identities가 비어서 옵니다
@@ -172,7 +209,7 @@ const auth = {
       });
       if (!res.ok) throw new Error(res.status);
       const user = await res.json();
-      this.saveSession({ access_token: token, refresh_token: params.get('refresh_token'), user });
+      this.saveSession({ access_token: token, refresh_token: params.get('refresh_token'), user }, true);
       return params.get('type') === 'signup' ? 'signup' : 'login';
     } catch (err) {
       console.error('인증 후 회원 정보 불러오기 실패:', err);
