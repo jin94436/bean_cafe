@@ -1,7 +1,4 @@
-// 수파베이스 연결
-// 공개 키(sb_publishable_ 로 시작)만 넣으세요. secret, service_role 키는 절대 넣으면 안 됩니다.
-const SUPABASE_URL = 'https://uccsckadvdbvorijjnlf.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_L00I-ibfQY2xKJPMtwhwbA_CA6QksWy';
+// 수파베이스 주소와 키는 js/supabase.js에 있습니다.
 
 // 한 페이지에 보여줄 메뉴 수
 const PAGE_SIZE = 12;
@@ -173,3 +170,23 @@ tabs.forEach(t => t.addEventListener('click', () => filterMenu(t.dataset.filter)
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => filterMenu(a.dataset.go)));
 
 loadMenus();
+
+// 로그인 상태: 로그인했으면 헤더에 이름과 로그아웃 버튼을 보여줍니다
+const session = auth.getSession();
+if (session) {
+  const user = session.user || {};
+  const name = user.user_metadata?.name || user.email || '회원';
+  const logout = make('button', '', '로그아웃');
+  logout.type = 'button';
+  logout.addEventListener('click', async () => {
+    await auth.signOut();
+    location.reload();
+  });
+  document.querySelector('.util').replaceChildren(make('span', '', `${name}님`), logout);
+}
+
+// 처음 들어왔을 때 로그인 창
+// 로그인했거나, 이번에 둘러보기/간편로그인으로 들어온 경우에는 띄우지 않습니다
+const entry = document.querySelector('.entry');
+entry.addEventListener('cancel', e => e.preventDefault()); // Esc로 닫지 않고 셋 중 하나를 고르게 합니다
+if (!session && !auth.getEntry()) entry.showModal();

@@ -42,6 +42,8 @@ h2 { font-size: clamp(28px, 3.4vw, 42px); font-weight: 800; line-height: 1.25; l
 .btn-yellow:hover { background: #ffca55; }
 .btn-line { border: 1.5px solid currentColor; }
 .btn-line:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-blue:hover { background: var(--blue-deep); }
 
 /* 사진 자리 */
 .photo { position: relative; display: grid; place-items: center; overflow: hidden; background: var(--photo); color: var(--sub); font-size: 14px; text-align: center; }
@@ -128,6 +130,20 @@ html:has(dialog[open]) { overflow: hidden; }
 .popup-text .desc { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--sub); white-space: pre-line; }
 .popup-close { position: absolute; z-index: 1; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; background: var(--mist); font-size: 24px; line-height: 1; }
 .popup-close:hover { background: var(--line); }
+
+/* 처음 들어왔을 때 로그인 창 */
+.entry { margin: auto; width: min(420px, calc(100% - 32px)); border: 0; border-radius: 8px; background: var(--bg); color: var(--ink); }
+.entry::backdrop { background: rgba(22, 33, 43, .65); }
+.entry-in { display: flex; flex-direction: column; align-items: center; padding: 44px 32px 32px; text-align: center; }
+.entry h2 { margin-top: 24px; font-size: 26px; }
+.entry-desc { margin-top: 10px; color: var(--sub); }
+.entry-btns { display: grid; gap: 10px; width: 100%; margin-top: 28px; }
+.entry-skip { margin-top: 20px; padding: 8px; font-size: 15px; color: #767676; text-decoration: underline; text-underline-offset: 3px; }
+.entry-skip:hover { color: var(--ink); }
+
+/* 헤더 로그인 상태 */
+.util button { font-size: 14px; color: var(--sub); }
+.util button:hover { color: var(--ink); }
 
 /* 시즌 */
 .season { background: var(--yellow); }

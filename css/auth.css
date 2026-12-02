@@ -1,0 +1,31 @@
+/* 로그인 · 회원가입 · 둘러보기 페이지 */
+.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 40px 16px; background: var(--mist); }
+.auth { width: 100%; max-width: 420px; padding: 44px 32px 36px; background: var(--bg); border-radius: 8px; text-align: center; }
+.auth h1 { margin-top: 24px; font-size: 28px; font-weight: 800; letter-spacing: -0.025em; }
+
+.auth-form { display: grid; gap: 16px; margin-top: 28px; text-align: left; }
+.auth-form label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; }
+.auth-form small { font-weight: 400; color: var(--sub); }
+.auth-form input { width: 100%; min-height: 50px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 4px; font: inherit; font-weight: 400; color: var(--ink); background: var(--bg); }
+.auth-form input:focus { border-color: var(--blue); outline: none; }
+.auth-form input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 1px; }
+.auth-form .btn { width: 100%; margin-top: 4px; }
+.auth-form .btn:disabled { opacity: .6; cursor: default; }
+.form-msg { min-height: 1.6em; font-size: 14px; color: #c0392b; }
+.form-msg:empty { min-height: 0; margin-bottom: -16px; }
+.form-msg.ok { color: var(--blue); }
+
+.divider { display: flex; align-items: center; gap: 12px; margin: 32px 0 20px; font-size: 14px; color: var(--sub); }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.social { display: flex; justify-content: center; gap: 16px; }
+.social button { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; transition: transform .15s; }
+.social button:hover { transform: translateY(-2px); }
+.social svg { width: 26px; height: 26px; }
+.social-naver { background: #03c75a; }
+.social-kakao { background: #fee500; }
+.social-google { background: #fff; border: 1.5px solid var(--line); }
+.social-google svg { width: 22px; height: 22px; }
+
+.auth-foot { margin-top: 28px; font-size: 15px; color: var(--sub); }
+.auth-foot a { margin-left: 6px; font-weight: 700; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }

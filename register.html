@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회원가입 | Bean Cafe</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page">
+
+<main class="auth">
+  <a class="logo" href="index.html"><b>Bean</b>Cafe</a>
+  <h1>회원가입</h1>
+
+  <!-- 가입한 회원은 수파베이스 Authentication > Users 에서 볼 수 있습니다 -->
+  <form class="auth-form" data-auth="register" novalidate>
+    <label>이름
+      <input type="text" name="name" autocomplete="name" required>
+    </label>
+    <label>아이디 (이메일)
+      <input type="email" name="email" autocomplete="email" placeholder="example@email.com" required>
+    </label>
+    <label>비밀번호 <small>6자 이상</small>
+      <input type="password" name="password" autocomplete="new-password" minlength="6" required>
+    </label>
+    <label>비밀번호 확인
+      <input type="password" name="password2" autocomplete="new-password" required>
+    </label>
+    <p class="form-msg" role="alert"></p>
+    <button class="btn btn-blue" type="submit">회원가입</button>
+  </form>
+
+  <div class="divider"><span>간편 회원가입</span></div>
+  <!-- 간편가입은 아직 연결 전이라, 누르면 바로 메인으로 이동합니다 -->
+  <div class="social">
+    <button type="button" class="social-naver" data-social="naver" aria-label="네이버로 시작하기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M14.2 12.5 9.6 6H6v12h3.8v-6.5L14.4 18H18V6h-3.8z"/></svg>
+    </button>
+    <button type="button" class="social-kakao" data-social="kakao" aria-label="카카오로 시작하기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 4C7.03 4 3 7.13 3 11c0 2.5 1.67 4.68 4.19 5.92l-.85 3.12c-.07.27.23.48.46.33l3.73-2.46c.48.06.97.09 1.47.09 4.97 0 9-3.13 9-7s-4.03-7-9-7z"/></svg>
+    </button>
+    <button type="button" class="social-google" data-social="google" aria-label="구글로 시작하기">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+    </button>
+  </div>
+
+  <p class="auth-foot">이미 회원이신가요? <a href="login.html">로그인</a></p>
+</main>
+
+<script src="js/supabase.js"></script>
+<script src="js/auth-page.js"></script>
+</body>
+</html>

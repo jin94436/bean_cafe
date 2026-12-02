@@ -36,7 +36,7 @@
         <li><a href="#store">매장 안내</a></li>
       </ul>
     </nav>
-    <div class="util"><a href="#member">로그인</a><a href="#member">회원가입</a></div>
+    <div class="util"><a href="login.html">로그인</a><a href="register.html">회원가입</a></div>
   </div>
 </header>
 
@@ -145,7 +145,7 @@
   <section class="member" id="member">
     <div class="wrap">
       <div><h2>Bean Cafe 멤버십</h2><p>멤버십 혜택을 소개하는 문구가 들어갈 자리입니다.</p></div>
-      <div class="member-btns"><a class="btn btn-yellow" href="#member">회원가입</a><a class="btn btn-line" href="#member">로그인</a></div>
+      <div class="member-btns"><a class="btn btn-yellow" href="register.html">회원가입</a><a class="btn btn-line" href="login.html">로그인</a></div>
     </div>
   </section>
 
@@ -201,6 +201,21 @@
   </div>
 </dialog>
 
+<!-- 처음 들어왔을 때 로그인 창 -->
+<dialog class="entry" aria-labelledby="entry-title">
+  <div class="entry-in">
+    <p class="logo"><b>Bean</b>Cafe</p>
+    <h2 id="entry-title">로그인하고<br>Bean Cafe를 즐겨보세요</h2>
+    <p class="entry-desc">회원이 되면 멤버십 혜택을 받을 수 있어요.</p>
+    <div class="entry-btns">
+      <a class="btn btn-blue" href="login.html">로그인</a>
+      <a class="btn btn-line" href="register.html">회원가입</a>
+    </div>
+    <a class="entry-skip" href="non.html">둘러보기만 할래요</a>
+  </div>
+</dialog>
+
+<script src="js/supabase.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

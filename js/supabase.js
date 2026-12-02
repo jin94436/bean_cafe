@@ -1,0 +1,98 @@
+// 수파베이스 연결 (메인, 로그인, 회원가입 페이지가 함께 씁니다)
+// 공개 키(sb_publishable_ 로 시작)만 넣으세요. secret, service_role 키는 절대 넣으면 안 됩니다.
+const SUPABASE_URL = 'https://uccsckadvdbvorijjnlf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_L00I-ibfQY2xKJPMtwhwbA_CA6QksWy';
+
+// 브라우저에 저장하는 이름
+const SESSION_KEY = 'beancafe_session'; // 로그인 정보 (브라우저를 닫아도 유지)
+const ENTRY_KEY = 'beancafe_entry';     // 둘러보기/간편로그인으로 들어왔는지 (탭을 닫으면 사라짐)
+
+// 수파베이스가 보내는 오류를 한글 문구로 바꿉니다
+const AUTH_ERRORS = {
+  invalid_credentials: '아이디 또는 비밀번호가 맞지 않습니다.',
+  email_not_confirmed: '가입 확인 메일의 링크를 먼저 눌러 주세요.',
+  user_already_exists: '이미 가입된 이메일입니다.',
+  email_exists: '이미 가입된 이메일입니다.',
+  weak_password: '비밀번호가 너무 쉽습니다. 6자 이상으로 더 길게 만들어 주세요.',
+  email_address_invalid: '사용할 수 없는 이메일 주소입니다.',
+  validation_failed: '입력한 내용을 다시 확인해 주세요.',
+  signup_disabled: '지금은 회원가입을 받지 않습니다.',
+  over_email_send_rate_limit: '메일을 너무 자주 보냈습니다. 잠시 후 다시 시도해 주세요.',
+  over_request_rate_limit: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.',
+};
+
+function readStore(store, key) {
+  try { return store.getItem(key); } catch { return null; }
+}
+function writeStore(store, key, value) {
+  try {
+    if (value === null) store.removeItem(key);
+    else store.setItem(key, value);
+  } catch { /* 저장이 막힌 브라우저에서는 저장하지 않고 넘어갑니다 */ }
+}
+
+async function authRequest(path, body, token) {
+  const headers = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res;
+  try {
+    res = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, { method: 'POST', headers, body: JSON.stringify(body || {}) });
+  } catch {
+    throw new Error('인터넷 연결을 확인해 주세요.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error('수파베이스 인증 오류:', data);
+    throw new Error(AUTH_ERRORS[data.error_code] || '잠시 후 다시 시도해 주세요.');
+  }
+  return data;
+}
+
+const auth = {
+  getSession() {
+    try { return JSON.parse(readStore(localStorage, SESSION_KEY)); } catch { return null; }
+  },
+  saveSession(data) {
+    writeStore(localStorage, SESSION_KEY, JSON.stringify({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      user: data.user,
+    }));
+  },
+  getEntry() {
+    try { return readStore(sessionStorage, ENTRY_KEY); } catch { return null; }
+  },
+  setEntry(type) {
+    try { writeStore(sessionStorage, ENTRY_KEY, type); } catch { /* 무시 */ }
+  },
+
+  // 이메일 + 비밀번호로 로그인
+  async signIn(email, password) {
+    const data = await authRequest('token?grant_type=password', { email, password });
+    this.saveSession(data);
+  },
+
+  // 회원가입. 바로 로그인되면 true, 확인 메일을 기다려야 하면 false
+  async signUp(email, password, name) {
+    const data = await authRequest('signup', { email, password, data: { name } });
+    if (data.access_token) {
+      this.saveSession(data);
+      return true;
+    }
+    // 메일 확인을 켜 둔 경우, 이미 가입된 이메일이면 identities가 비어서 옵니다
+    const user = data.user || data;
+    if (Array.isArray(user.identities) && user.identities.length === 0) {
+      throw new Error('이미 가입된 이메일입니다.');
+    }
+    return false;
+  },
+
+  async signOut() {
+    const session = this.getSession();
+    writeStore(localStorage, SESSION_KEY, null);
+    this.setEntry(null);
+    if (session?.access_token) {
+      await authRequest('logout', {}, session.access_token).catch(() => {});
+    }
+  },
+};
